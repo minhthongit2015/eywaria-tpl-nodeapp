@@ -1,0 +1,169 @@
+# Managed by Eywaria, which replaces this file when the app changes. Edits here are lost.
+#
+# Its packages link libraries that are on no registry, so a host cannot install it from this repository alone. This
+# builds it inside the container those libraries live in and commits the built server with what it runs with to the eywaria-server
+# branch, which the host starts without installing or building.
+name: Eywaria server (eywaria-tpl-nodeapp-runtime)
+run-name: Eywaria server (eywaria-tpl-nodeapp-runtime) ${{ inputs.sha || github.sha }}
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      deployment:
+        description: "The deployment this run belongs to"
+        required: true
+        type: string
+      version:
+        description: "The version the files carry, like 1.4.0"
+        required: true
+        type: string
+      sha:
+        description: "The commit to build"
+        required: true
+        type: string
+      build_number:
+        description: "The build number app stores order by, higher every time"
+        required: true
+        type: string
+      release:
+        description: "draft keeps the files for this system alone; public publishes them for anyone to download"
+        required: false
+        type: string
+      platforms:
+        description: "What to build, separated by commas. Empty builds everything the app has"
+        required: false
+        type: string
+      app:
+        description: "The app whose files to build, by its id. Empty builds every app the repository has"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eywaria-server
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  site:
+    name: Build the site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: eywaria/pandora
+          token: ${{ secrets.CONTAINER_READ_TOKEN }}
+          path: container
+          persist-credentials: false
+      - name: Find the app's place in the container
+        working-directory: container
+        run: |
+          node -e 'const [owner, name] = process.argv[1].toLowerCase().split("/"); const member = require("./repos.json").repositories.find((each) => each.url.toLowerCase().replace(/\.git$/, "").endsWith("/" + owner + "/" + name)); const place = member ? member.path : "eywarians/" + name; console.log("EYWARIA_APP=container/" + place); console.log("EYWARIA_MEMBER=" + place); console.log("EYWARIA_KEEP=" + (member ? "--keep " + place : ""));' "$GITHUB_REPOSITORY" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.sha }}
+          path: ${{ env.EYWARIA_APP }}
+          persist-credentials: false
+      - name: Fetch the rest of the container
+        working-directory: container
+        env:
+          TOKEN: ${{ secrets.CONTAINER_READ_TOKEN }}
+        run: |
+          git config --global core.longpaths true
+          git config --global url."https://x-access-token:$TOKEN@github.com/".insteadOf "https://github.com/"
+          node scripts/ci.cjs rebuild $EYWARIA_KEEP
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: container/package.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      # Only the app and the workspace packages it links, with their own dependencies: the container holds every
+      # product, and this run builds one. The braces make the directory a selector the trailing dots extend, and /**
+      # takes every package under it: {./dir} alone is the one package at that folder (measured 2026-12-14: 1 of
+      # investment-desk's 11), which left a generated eywarian's own packages and the libraries they link uninstalled.
+      - name: Install
+        working-directory: container
+        run: |
+          if ! pnpm install --frozen-lockfile --filter "{./$EYWARIA_MEMBER/**}..."; then
+            echo "::warning::The lockfile does not list this app or disagrees with a member's package.json, so this installs without it."
+            node scripts/ci.cjs drop-absent-links
+            pnpm install --no-frozen-lockfile --filter "{./$EYWARIA_MEMBER/**}..."
+          fi
+      # The token is in git's settings until here. What runs from now on is the app's own build.
+      - name: Put the container token away
+        run: |
+          git config --global --name-only --get-regexp '^url\..*\.insteadof$' | while read -r key; do
+            git config --global --unset-all "$key"
+          done
+      - name: Type declarations of the workspace libraries
+        working-directory: container
+        run: node scripts/ci.cjs declarations --for "$EYWARIA_MEMBER"
+      - name: The repository's variables, for the build
+        env:
+          VARIABLES: ${{ toJSON(vars) }}
+        run: |
+          node -e 'const fs = require("node:fs"); for (const [name, value] of Object.entries(JSON.parse(process.env.VARIABLES))) fs.appendFileSync(process.env.GITHUB_ENV, name + "<<EYWARIA_EOF\n" + value + "\nEYWARIA_EOF\n");'
+      # One secret, named: GitHub holds a run whose workflow reads every secret, and these names change after it is written.
+      - name: The secrets this system wrote, for the build, masked
+        env:
+          SECRETS: ${{ secrets.EYWARIA_SECRET_VALUES }}
+        run: |
+          node -e 'const fs = require("node:fs"); for (const [name, value] of Object.entries(JSON.parse(process.env.SECRETS || "{}"))) { for (const line of value.split("\n")) if (line) console.log("::add-mask::" + line); fs.appendFileSync(process.env.GITHUB_ENV, name + "<<EYWARIA_EOF\n" + value + "\nEYWARIA_EOF\n"); }'
+      - name: Build
+        working-directory: ${{ env.EYWARIA_APP }}/packages/runtime
+        run: pnpm build
+      - name: Make the server a folder that runs with no install
+        working-directory: container
+        run: |
+          target="$RUNNER_TEMP/server"
+          rm -rf "$target"
+          pnpm --filter "{./$EYWARIA_MEMBER/packages/runtime}" deploy --prod --legacy --config.auto-install-peers=false "$target"
+          rm -rf "$target/dist"
+          mkdir -p "$target/dist"
+          cp -a "$GITHUB_WORKSPACE/$EYWARIA_APP/packages/runtime/dist/." "$target/dist/"
+          # Nothing it holds is left out of the branch: what is ignored in development is what it runs with here.
+          find "$target" -name .gitignore -not -path '*/node_modules/*' -delete
+          echo "::notice::The server runs with $(ls "$target/node_modules" | wc -l) top-level packages beside it"
+      - name: Publish to eywaria-server
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUT: ${{ runner.temp }}/server
+          BRANCH: eywaria-server
+          SOURCE: ${{ inputs.sha || github.sha }}
+        run: |
+          remote="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          site="$RUNNER_TEMP/site"
+          if ! git clone --quiet --depth 1 --branch "$BRANCH" "$remote" "$site" 2>/dev/null; then
+            git init --quiet --initial-branch "$BRANCH" "$site"
+            git -C "$site" remote add origin "$remote"
+          fi
+          find "$site" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$OUT"/. "$site"/
+          cd "$site"
+          git add --all
+          if git diff --cached --quiet; then
+            echo "The build is the same as the branch already holds."
+            echo "site=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet --message "Built from $SOURCE"
+          git push --quiet origin "HEAD:$BRANCH"
+          echo "site=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "::notice::$BRANCH is now $(git rev-parse HEAD), built from $SOURCE"
+      # Its name is how this system learns what the host now serves: a run's outputs cannot be read from outside.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: eywaria-output site=${{ steps.publish.outputs.site }}
+          path: ${{ env.EYWARIA_APP }}/package.json
+          retention-days: 90
