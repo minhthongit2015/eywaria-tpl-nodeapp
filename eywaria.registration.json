@@ -16,7 +16,7 @@
     {
       "id": "eywaria-tpl-nodeapp-runtime",
       "name": "Node app",
-      "kind": "server",
+      "kind": "worker",
       "path": "packages/runtime",
       "eywarian": "eywaria-tpl-nodeapp",
       "channels": ["web-cdn"],
