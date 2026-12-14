@@ -1,0 +1,35 @@
+# Check every text file out with LF, on every platform.
+#
+# Without this, a clone on a Windows machine with the common `core.autocrlf=true`
+# gets CRLF working copies, and `pnpm format:check` - a documented gate in this
+# project's README - fails on files nobody edited, because Prettier's `endOfLine`
+# has defaulted to `lf` since Prettier 2. The failure names a formatting problem,
+# so the first instinct is `pnpm format`, which rewrites every file and produces a
+# diff of pure line endings.
+#
+# `text=auto` still normalises to LF in the repository; `eol=lf` is what stops the
+# conversion on checkout.
+* text=auto eol=lf
+
+# Binary assets must never be normalised: a single byte changed in an image, a font
+# or a compiled artifact corrupts it.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.glb binary
+*.mp3 binary
+*.ogg binary
+*.wav binary
+*.mp4 binary
+*.webm binary
+*.zip binary
+*.gz binary
+*.wasm binary

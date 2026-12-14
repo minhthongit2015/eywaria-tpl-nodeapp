@@ -1,0 +1,207 @@
+{
+  // Every task runs a script this package.json already defines, so a task can
+  // never become a second, drifting definition of how the project runs.
+  //
+  // Every background task carries a background problem matcher. Without one,
+  // VS Code never learns the task became ready and any `dependsOn` chain or
+  // `preLaunchTask` wait hangs forever.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Dev: start",
+      "type": "shell",
+      "command": "pnpm dev",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "dev"
+      },
+      "problemMatcher": {
+        "owner": "dev",
+        "pattern": {
+          "regexp": "^\\s*(error|Error):\\s+(.*)$",
+          "severity": 1,
+          "message": 2
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "."
+        }
+      },
+      "detail": "Runs the app in watch mode",
+      "isBackground": true,
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "icon": {
+        "id": "server-process",
+        "color": "terminal.ansiGreen"
+      }
+    },
+    {
+      "label": "Build: production",
+      "type": "shell",
+      "command": "pnpm build",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": ["$tsc"],
+      "group": "build",
+      "icon": {
+        "id": "package",
+        "color": "terminal.ansiYellow"
+      }
+    },
+    {
+      "label": "Start: production",
+      "type": "shell",
+      "command": "pnpm start",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "prod"
+      },
+      "problemMatcher": {
+        "owner": "start",
+        "pattern": {
+          "regexp": "^\\s*(error|Error):\\s+(.*)$",
+          "severity": 1,
+          "message": 2
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "."
+        }
+      },
+      "detail": "Runs the built output, not the dev pipeline",
+      "isBackground": true,
+      "group": "build",
+      "icon": {
+        "id": "play-circle",
+        "color": "terminal.ansiGreen"
+      }
+    },
+    {
+      "label": "Test: run",
+      "type": "shell",
+      "command": "pnpm test",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "icon": {
+        "id": "beaker",
+        "color": "terminal.ansiCyan"
+      }
+    },
+    {
+      "label": "Check: typecheck",
+      "type": "shell",
+      "command": "pnpm typecheck",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": ["$tsc"],
+      "group": "test",
+      "icon": {
+        "id": "check-all",
+        "color": "terminal.ansiBlue"
+      }
+    },
+    {
+      "label": "Check: lint",
+      "type": "shell",
+      "command": "pnpm lint",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": ["$eslint-stylish"],
+      "group": "test",
+      "icon": {
+        "id": "law",
+        "color": "terminal.ansiBlue"
+      }
+    },
+    {
+      "label": "Check: everything",
+      "detail": "The set to run before committing",
+      "dependsOn": ["Check: typecheck", "Check: lint", "Test: run"],
+      "dependsOrder": "sequence",
+      "group": "test",
+      "icon": {
+        "id": "checklist",
+        "color": "terminal.ansiGreen"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Fix: lint and formatting",
+      "type": "shell",
+      "command": "pnpm format",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": [],
+      "icon": {
+        "id": "wand",
+        "color": "terminal.ansiYellow"
+      }
+    },
+    {
+      "label": "Install: dependencies",
+      "type": "shell",
+      "command": "pnpm install",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": [],
+      "icon": {
+        "id": "cloud-download",
+        "color": "terminal.ansiWhite"
+      }
+    }
+  ]
+}

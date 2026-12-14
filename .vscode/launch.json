@@ -1,0 +1,89 @@
+{
+  // Debugging goes through the package scripts rather than around them: a
+  // launch config that spells out its own runtime invocation is a second
+  // definition of how this app starts, and it is the one nobody updates.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Dev: debug",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "${workspaceFolder}",
+      "autoAttachChildProcesses": true,
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "sourceMaps": true,
+      "resolveSourceMapLocations": ["${workspaceFolder}/**", "!**/node_modules/**"],
+      "presentation": {
+        "group": "1-run",
+        "order": 1
+      }
+    },
+    {
+      "name": "Production build: debug",
+      "detail": "Debugs the built output, which is what a deployment runs",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "start"],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Build: production",
+      "autoAttachChildProcesses": true,
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "sourceMaps": true,
+      "presentation": {
+        "group": "1-run",
+        "order": 2
+      }
+    },
+    {
+      "name": "Attach to running process",
+      "detail": "For a process started outside the debugger with --inspect",
+      "type": "node",
+      "request": "attach",
+      "port": 4332,
+      "restart": true,
+      "skipFiles": ["<node_internals>/**"],
+      "presentation": {
+        "group": "1-run",
+        "order": 3
+      }
+    },
+    {
+      "name": "Tests: current file (debug)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["exec", "vitest", "run", "--no-file-parallelism", "${relativeFile}"],
+      "cwd": "${workspaceFolder}",
+      "autoAttachChildProcesses": true,
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "presentation": {
+        "group": "2-tests",
+        "order": 1
+      }
+    },
+    {
+      "name": "Tests: whole suite (debug)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["exec", "vitest", "run", "--no-file-parallelism"],
+      "cwd": "${workspaceFolder}",
+      "autoAttachChildProcesses": true,
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "presentation": {
+        "group": "2-tests",
+        "order": 2
+      }
+    }
+  ]
+}

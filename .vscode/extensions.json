@@ -1,0 +1,5 @@
+{
+  // What this project's toolchain needs. Personal preferences belong in a user
+  // profile, not in a file every contributor is prompted to install from.
+  "recommendations": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "vitest.explorer"]
+}

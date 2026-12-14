@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Caches
+.cache/
+.vite/
+.turbo/
+.eslintcache
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Local secrets and environment overrides. `.env.example` stays tracked.
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.idea/
+# `.vscode/` is tracked on purpose: tasks, launch configs and the recommended
+# extension list are how this project is worked on, not personal setup.
+# Only a developer's own overrides are ignored.
+.vscode/*.local.json
+.DS_Store
+Thumbs.db
+
+# Agents' commit intents: read and deleted by the commit step, never committed (pandora technical-docs/commit-intents.md)
+.commit-intents/

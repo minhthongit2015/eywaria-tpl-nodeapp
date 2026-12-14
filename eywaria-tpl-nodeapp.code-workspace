@@ -1,0 +1,65 @@
+{
+  // Open this file rather than the folder: the packages below are read
+  // together constantly, and a single-folder window turns every cross-package
+  // jump into a manual navigation.
+  "folders": [
+    {
+      "name": "eywaria-tpl-nodeapp",
+      "path": ".",
+    },
+    {
+      "name": "core",
+      "path": "packages/core",
+    },
+    {
+      "name": "runtime",
+      "path": "packages/runtime",
+    },
+    {
+      "name": "eywarian",
+      "path": "packages/eywarian",
+    },
+    {
+      "name": "client",
+      "path": "packages/client",
+    },
+    {
+      "name": "test",
+      "path": "packages/test",
+    },
+  ],
+  "settings": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit",
+    },
+    "typescript.tsdk": "node_modules/typescript/lib",
+    "typescript.enablePromptUseWorkspaceTsdk": true,
+    "typescript.preferences.importModuleSpecifier": "shortest",
+    "javascript.preferences.importModuleSpecifier": "shortest",
+    "eslint.useFlatConfig": true,
+    "eslint.workingDirectories": [
+      {
+        "mode": "auto",
+      },
+    ],
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/dist": true,
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/dist": true,
+      "**/pnpm-lock.yaml": true,
+    },
+    "files.watcherExclude": {
+      "**/node_modules/**": true,
+      "**/dist/**": true,
+    },
+    "vitest.configSearchPatternExclude": "**/{node_modules,dist,build,coverage}/**",
+  },
+  "extensions": {
+    "recommendations": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "vitest.explorer"],
+  },
+}

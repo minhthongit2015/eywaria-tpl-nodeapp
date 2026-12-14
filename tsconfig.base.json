@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    // Eywaria workspace packages resolve to raw `src/*.ts`, so this project also
+    // type-checks their sources. Two settings exist for that and nothing else:
+    // `allowImportingTsExtensions` (they spell some imports with `.ts`) and DOM in
+    // `lib` (their client and transport code is written against web types).
+    // Dropping either fails inside `@eywaria/*`, not in this app's own code.
+    "target": "ES2022",
+    "module": "ESNext",
+    // Bundler resolution, not NodeNext: these templates consume Eywaria workspace
+    // packages, whose sources use extensionless relative imports that NodeNext
+    // rejects. Bundler still accepts this template's own `./x.js` specifiers, so
+    // nothing local has to change.
+    "moduleResolution": "Bundler",
+    // `@eywaria-libs/*` export their source under the `development` condition and
+    // point `types` at a `dist` that only their own production build writes. This
+    // resolves the source, the same file Vite, Vitest and the tsup bundle read.
+    "customConditions": ["development"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "allowImportingTsExtensions": true,
+    "types": [],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "noEmit": true
+  }
+}

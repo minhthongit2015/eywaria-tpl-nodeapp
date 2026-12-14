@@ -1,0 +1,38 @@
+{
+  "name": "@eywaria-tpl-nodeapp/runtime",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runtime adapter: CLI flag parsing, loop lifecycle, process signal handling, and Eywaria registration",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "dist/index.js",
+  "exports": {
+    "./EywariaTplNodeappWorker": {
+      "types": "./src/EywariaTplNodeappWorker.ts",
+      "import": "./src/EywariaTplNodeappWorker.ts"
+    }
+  },
+  "scripts": {
+    "dev": "eywarian-node-dev --conditions=development src/index.ts",
+    "dev:tsx": "tsx watch src/index.ts",
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@eywaria-libs/app-platform": "workspace:*",
+    "@eywaria-tpl-nodeapp/client": "workspace:*",
+    "@eywaria-tpl-nodeapp/core": "workspace:*",
+    "@eywaria-tpl-nodeapp/eywarian": "workspace:*",
+    "dotenv": "17.4.2"
+  },
+  "devDependencies": {
+    "@eywaria-libs/eywarian-vite": "workspace:*",
+    "@types/node": "22.15.21",
+    "tsup": "8.5.1",
+    "tsx": "4.22.3",
+    "typescript": "6.0.3"
+  }
+}

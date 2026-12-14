@@ -1,0 +1,30 @@
+{
+  "$schema": "../../eywaria/packages/system/cli/registry-cli/schema/eywaria.registration.schema.json",
+  "schemaVersion": 1,
+  "eywarians": [
+    {
+      "eywarianId": "eywaria-tpl-nodeapp",
+      "displayName": "Node app",
+      "kind": "standalone",
+      "definitions": ["packages/eywarian/src"],
+      "layer": {
+        "mode": "inherit"
+      }
+    }
+  ],
+  "apps": [
+    {
+      "id": "eywaria-tpl-nodeapp-runtime",
+      "name": "Node app",
+      "kind": "server",
+      "path": "packages/runtime",
+      "eywarian": "eywaria-tpl-nodeapp",
+      "channels": ["web-cdn"],
+      "build": {
+        "command": "pnpm build",
+        "output": "dist",
+        "start": "pnpm start"
+      }
+    }
+  ]
+}
